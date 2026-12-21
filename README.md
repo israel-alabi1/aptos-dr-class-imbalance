@@ -6,7 +6,7 @@ Comparative evaluation of unweighted and class-weighted ResNet-50 models for fiv
 
 Does class weighting improve the performance and probability reliability of deep-learning models for five-class diabetic retinopathy grading under class imbalance?
 
-## Overview
+## Project overview
 
 This project compares two ImageNet-pretrained ResNet-50 models:
 
@@ -25,9 +25,31 @@ The five grading categories are:
 | 3 | Severe |
 | 4 | Proliferative DR |
 
+## Notebooks
+
+The notebooks provide the main workflow, from data inspection to model evaluation:
+
+1. **[Dataset inspection and audit](notebooks/01_dataset_inspection.ipynb)** — inspects the APTOS data, examines class distribution, identifies exact duplicate images using SHA-256 hashes, handles conflicting duplicate labels, and creates stratified training, validation and internal test partitions.
+2. **[Preprocessing and visualisation](notebooks/02_preprocessing_and_visualisation.ipynb)** — explores image dimensions and visual characteristics and documents the preprocessing and augmentation pipeline.
+3. **[Model development and evaluation](notebooks/03_model_development.ipynb)** — trains the unweighted and class-weighted ResNet-50 models, compares validation and internal test performance, evaluates discrimination and probability scores, and produces qualitative Grad-CAM visualisations.
+
+Run the notebooks in numerical order. Notebook 1 creates the split CSV files used by notebooks 2 and 3. The notebooks look for the dataset and generated split files in the project root or its parent directory.
+
 ## Dataset and data preparation
 
-The study uses the labelled training images from the [APTOS 2019 Blindness Detection competition](https://www.kaggle.com/competitions/aptos2019-blindness-detection).
+The study uses the labelled training images from the [APTOS 2019 Blindness Detection competition](https://www.kaggle.com/competitions/aptos2019-blindness-detection). Download the data from the competition source and extract the files so that the project directory has this structure:
+
+```text
+aptos-dr-class-imbalance/
+├── train.csv
+├── test.csv
+├── train_images/
+├── test_images/
+├── notebooks/
+├── docs/
+├── README.md
+└── requirements.txt
+```
 
 The original labelled set contained 3,662 images. An exact-duplicate audit based on SHA-256 hashes identified 123 duplicate groups involving 251 records. Thirty groups contained conflicting labels; all 62 records in those groups were excluded. For the 93 consistently labelled duplicate groups, one representative per image was retained and 96 redundant records were removed.
 
@@ -50,7 +72,7 @@ The cleaned data were divided using a stratified 70:15:15 split (random state 42
 
 Exact image-hash overlap across the three partitions was checked and none was found. The audit also identified 138 exact image matches between the cleaned labelled training set and the competition's official test directory. These labelled records were retained; the official test set was not used for model selection or internal evaluation.
 
-**The retinal images are not included in this repository.** Obtain the dataset from its original competition source and comply with its terms of use.
+**The retinal images and dataset CSV files are not included in this repository.** Obtain the dataset from its original competition source and comply with its terms of use.
 
 ## Modelling
 
@@ -93,19 +115,61 @@ The class-weighted model increased recall for proliferative DR (0.6750 versus 0.
 
 These findings indicate a trade-off rather than a consistent improvement from class weighting. They should be interpreted cautiously: each condition was evaluated in a single training run and on one internal split.
 
-## Repository contents
+## Repository structure
 
-The repository is being organised around the following materials:
+```text
+.
+├── docs/
+│   └── methodology.md
+├── notebooks/
+│   ├── 01_dataset_inspection.ipynb
+│   ├── 02_preprocessing_and_visualisation.ipynb
+│   └── 03_model_development.ipynb
+├── .gitignore
+├── LICENSE
+├── README.md
+└── requirements.txt
+```
 
-- `notebooks/`: data audit, preprocessing, model development and evaluation notebooks.
-- `src/`: reusable dataset, model, training and evaluation code.
-- `results/`: figures and result tables.
-- `docs/`: methodological details and reproducibility notes.
-- `reports/`: project report.
+The notebooks generate local split files, intermediate metric tables and model checkpoints when run. Dataset files, generated split manifests and model checkpoints are excluded from version control. No retinal images or trained model weights are distributed in this repository.
 
-Files will be added as the final project artefacts are prepared and checked. The structure above describes the intended organisation; it does not imply that every item is already present.
+## Reproducing the workflow
 
-## Reproducibility and limitations
+The experiments were run with PyTorch 2.10.0+cu128 and torchvision 0.25.0+cu128 on an NVIDIA GeForce RTX 4050 Laptop GPU. CUDA availability and compatible PyTorch builds depend on the local system.
+
+1. Clone the repository and move into the project directory:
+
+   ```bash
+   git clone https://github.com/israel-alabi1/aptos-dr-class-imbalance.git
+   cd aptos-dr-class-imbalance
+   ```
+
+2. Create and activate a Python environment (optional but recommended):
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Install a PyTorch and torchvision build compatible with your hardware and CUDA driver using the [official PyTorch installation selector](https://pytorch.org/get-started/locally/).
+
+4. Install the remaining project dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+5. Download and extract the APTOS dataset as described above, then launch Jupyter:
+
+   ```bash
+   jupyter lab
+   ```
+
+6. Run the notebooks in order, starting with `01_dataset_inspection.ipynb`.
+
+See [the methodology and reproducibility notes](docs/methodology.md) for the data audit, split design, model configuration, evaluation definitions, results interpretation and limitations.
+
+## Limitations and interpretation
 
 This is an exploratory model-comparison study, not a clinical validation or deployment study.
 
@@ -118,20 +182,6 @@ Key limitations include:
 5. There was no external validation.
 6. Calibration summaries, including expected calibration error, depend on binning choices and should be interpreted descriptively.
 7. Grad-CAM outputs are qualitative and do not establish lesion localisation or clinical validity.
-
-See [the methodology notes](docs/methodology.md) for further details.
-
-## Environment
-
-The experiments were run with PyTorch 2.10.0+cu128 and torchvision 0.25.0+cu128 on an NVIDIA GeForce RTX 4050 Laptop GPU. CUDA availability and compatible PyTorch builds depend on the local system.
-
-Install the Python dependencies with:
-
-```bash
-pip install -r requirements.txt
-```
-
-Install a PyTorch/torchvision build compatible with your CUDA driver and hardware using the [official PyTorch installation selector](https://pytorch.org/get-started/locally/).
 
 ## Citation
 
