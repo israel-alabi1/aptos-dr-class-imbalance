@@ -7,3 +7,4 @@ Pillow
 tqdm
 jupyter
 ipykernel
+grad-cam
