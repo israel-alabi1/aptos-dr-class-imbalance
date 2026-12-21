@@ -31,6 +31,22 @@ test_images/
 *.tif
 *.tiff
 
+# APTOS source CSVs and generated split manifests
+train.csv
+test.csv
+train_split.csv
+validation_split.csv
+internal_test_split.csv
+cleaned_dataset_manifest.csv
+
+# Intermediate notebook tables
+image_dimension_and_padding_analysis.csv
+baseline_validation_metrics.csv
+baseline_comparison.csv
+internal_test_comparison.csv
+internal_test_auc_comparison.csv
+internal_test_brier_comparison.csv
+
 # Model weights and checkpoints
 checkpoints/
 *.pth
