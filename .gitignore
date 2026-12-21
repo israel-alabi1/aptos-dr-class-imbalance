@@ -19,17 +19,12 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Local data and image files
+# Local data directories and source images
 data/
 dataset/
 datasets/
 train_images/
 test_images/
-*.png
-*.jpg
-*.jpeg
-*.tif
-*.tiff
 
 # APTOS source CSVs and generated split manifests
 train.csv
